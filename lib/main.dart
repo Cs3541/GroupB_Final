@@ -5,13 +5,12 @@ import 'views/main_navigation.dart';
 
 
 void main() {
-  runApp(const HomeworkTrackerApp());
+  runApp(const FinalApp());
 }
 
-class HomeworkTrackerApp extends StatelessWidget {
-  const HomeworkTrackerApp({super.key});
+class FinalApp extends StatelessWidget {
+  const FinalApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
