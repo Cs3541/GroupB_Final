@@ -14,7 +14,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
   
     @override
     Widget build(BuildContext context) {
-      final jobData = presenter.jobData;
+      final jobData = presenter.loadCsv();
 
     return Scaffold(
       appBar: AppBar(
@@ -46,8 +46,8 @@ class _CityCompScreenState extends State<CityCompScreen> {
                           },
                         ),
                     ),
-                    Text(jobData[0].company),
-                    Text(jobData[0].job),
+                    Text("{jobData[0].company}"),
+                    Text("{jobData[0].job}"),
                   ],
                 ),
                 Column(
@@ -71,8 +71,8 @@ class _CityCompScreenState extends State<CityCompScreen> {
                           },
                         ),
                     ),
-                    Text(jobData[1].company),
-                    Text(jobData[1].job),
+                    Text("{jobData[1].company}"),
+                    Text("{jobData[1].job}"),
                   ],
                 ),
               ],
