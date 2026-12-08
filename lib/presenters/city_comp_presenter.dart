@@ -24,12 +24,14 @@ class CityCompPresenter {
     }
   }
 
-  List<JobData> filterByCity(String city) {
-    return _jobData.where((job) => job.location == city).toList();
-  }
-
-  List<JobData> filterByJob(String job) {
-    return _jobData.where((job) => job.job == job).toList();
+  List<JobData> searchJobsByLocation(String query) {
+    if(query.toString().isEmpty) {
+      return _jobData;
+    }
+    final matchingJobs = _jobData.where((job) {
+      return job.location.toLowerCase().contains(query.toLowerCase());
+    }).toList();
+    return matchingJobs;
   }
 
 }
