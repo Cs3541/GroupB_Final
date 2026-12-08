@@ -24,12 +24,21 @@ class CityCompPresenter {
     }
   }
 
-  List<JobData> searchJobsByLocation(String query) {
-    if(query.toString().isEmpty) {
+  List<JobData> searchJobsByLocation(String location, String jobTitle) {
+    if(location.toString().isEmpty) {
       return _jobData;
     }
+    if(jobTitle.toString().isNotEmpty) {
     final matchingJobs = _jobData.where((job) {
-      return job.location.toLowerCase().contains(query.toLowerCase());
+      return job.job.toLowerCase().contains(jobTitle.toLowerCase()) 
+      && job.location.toLowerCase().contains(location.toLowerCase());
+    }).toList();
+
+    return matchingJobs;
+    }
+
+    final matchingJobs = _jobData.where((job) {
+      return job.location.toLowerCase().contains(location.toLowerCase());
     }).toList();
     return matchingJobs;
   }

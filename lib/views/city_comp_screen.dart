@@ -12,8 +12,9 @@ class CityCompScreen extends StatefulWidget {
 class _CityCompScreenState extends State<CityCompScreen> {
   final CityCompPresenter presenter = CityCompPresenter();
 
-    String _searchQuery = '';
-    String _searchQuery2 = '';
+    String _searchJob = '';
+    String _searchLocation = '';
+    String _searchLocation2 = '';
 
   @override
   void initState() {
@@ -56,8 +57,8 @@ class _CityCompScreenState extends State<CityCompScreen> {
 
     @override
     Widget build(BuildContext context) {
-    final jobs = presenter.searchJobsByLocation(_searchQuery);
-    final jobs2 = presenter.searchJobsByLocation(_searchQuery2);
+    final jobs = presenter.searchJobsByLocation(_searchLocation, _searchJob);
+    final jobs2 = presenter.searchJobsByLocation(_searchLocation2, _searchJob);
 
 
 
@@ -69,6 +70,24 @@ class _CityCompScreenState extends State<CityCompScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            SizedBox(
+              width: 380, 
+              child:  
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Add Job Title...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                        _searchJob = value;
+                    });
+                  },
+                ),
+            ),
             Row(
               children: [
                 SizedBox(
@@ -84,7 +103,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
                       ),
                       onChanged: (value) {
                         setState(() {
-                          _searchQuery = value;
+                          _searchLocation = value;
                         });
                       },
                     ),
@@ -102,7 +121,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
                       ),
                       onChanged: (value) {
                         setState(() {
-                          _searchQuery2 = value;
+                          _searchLocation2 = value;
                         });
                       },
                     ),
@@ -117,9 +136,9 @@ class _CityCompScreenState extends State<CityCompScreen> {
                             width: 200,
                             child: jobs.isEmpty
                             ? Center(
-                              child: Text(_searchQuery.isEmpty
+                              child: Text(_searchLocation.isEmpty
                               ? 'Enter a city.'
-                              : 'No jobs found in "$_searchQuery".',
+                              : 'No jobs found in "$_searchLocation".',
                               textAlign: TextAlign.center,
                               ),
                             )
@@ -137,9 +156,9 @@ class _CityCompScreenState extends State<CityCompScreen> {
                             width: 200,
                             child: jobs2.isEmpty
                             ? Center(
-                              child: Text(_searchQuery2.isEmpty
+                              child: Text(_searchLocation2.isEmpty
                               ? 'Enter a city.'
-                              : 'No jobs found in "$_searchQuery2".',
+                              : 'No jobs found in "$_searchLocation2".',
                               textAlign: TextAlign.center,
                               ),
                             )
