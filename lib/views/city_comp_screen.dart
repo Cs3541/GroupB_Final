@@ -57,8 +57,8 @@ class _CityCompScreenState extends State<CityCompScreen> {
 
     @override
     Widget build(BuildContext context) {
-    final jobs = presenter.searchJobsByLocation(_searchLocation, _searchJob);
-    final jobs2 = presenter.searchJobsByLocation(_searchLocation2, _searchJob);
+    final jobs = presenter.searchJobs(_searchLocation, _searchJob);
+    final jobs2 = presenter.searchJobs(_searchLocation2, _searchJob);
 
 
 
