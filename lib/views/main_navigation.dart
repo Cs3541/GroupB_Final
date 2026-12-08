@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../home_screen.dart';
 import 'job_trends_screen.dart';
-import 'job_data_screen.dart';
+import 'city_comp_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -15,7 +15,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   final List<Widget> _screens = <Widget>[
     const HomeScreen(),
-    const JobDataScreen(),
+    const CityCompScreen(),
     const AssignmentListScreen(),
   ];
 
@@ -39,7 +39,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.list),
-            label: 'Job Data',
+            label: 'City Comparison',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.book),

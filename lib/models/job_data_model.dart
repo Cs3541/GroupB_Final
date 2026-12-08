@@ -1,9 +1,19 @@
 class JobData {
-  final String name;
-  final String? description;
+  final String company;
+  final double score;
+  final String job;
+  final String city;
+  final String stateCountry;
+  final String date;
+  final String salary;
 
   JobData({
-    required this.name,
-    this.description,
+    required this.company,
+    required this.score,
+    required this.job,
+    required this.city,
+    required this.stateCountry,
+    required this.date,
+    required this.salary,
   });
 }
