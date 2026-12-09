@@ -46,17 +46,50 @@ class CityCompPresenter {
     return matchingJobs;
   }
   
-
+  //Error here for jobs in job2 that don't get matched won't be shown.
   List<JobData> matchJobs(List<JobData> job, List<JobData> job2) {
     List<JobData> matchingJobs = [];
     List<JobData> potentialDupes = [];
+    List<JobData> cleanJob1 = [];
+    List<int> duplicates = [];
     
+    //deals with duplicate entries for the first database
     for (int i = 0; i < job.length; i++) {
-      matchingJobs.add(job[i]);
-      
+      for (int j = 0; j < job.length; j++) {
+        if (job[i].job.toLowerCase().replaceAll(' ', '') == job[j].job.toLowerCase().replaceAll(' ', '')
+        && job[i] != job[j] && !duplicates.contains(j)) {
+          if (potentialDupes.isEmpty){
+          potentialDupes.add(job[i]);
+          potentialDupes.add(job[j]);
+          duplicates.add(i);
+          duplicates.add(j);
+          }
+          else{
+            potentialDupes.add(job[j]);
+            duplicates.add(j);
+          }
+        }
+      }
+      if (potentialDupes.isNotEmpty) {
+        cleanJob1.add(processDuplicates(potentialDupes));
+        potentialDupes.clear();
+      }
+      else if (!duplicates.contains(i)){
+        cleanJob1.add(job[i]);
+      }
+    }
+
+    duplicates.clear();
+
+    for (int i = 0; i < cleanJob1.length; i++) {
+      matchingJobs.add(cleanJob1[i]);
+
+      //Checks for matches between the first and second sets of jobData
       for (int j = 0; j < job2.length; j++) {
-        if (job[i].job.toLowerCase() == job2[j].job.toLowerCase()) {
+        if (cleanJob1[i].job.toLowerCase().replaceAll(' ', '') == job2[j].job.toLowerCase().replaceAll(' ', '')) {
           potentialDupes.add(job2[j]);
+          duplicates.add(j);
+
         }
       }
       //combines duplicates into one entry, if there are any
@@ -64,42 +97,63 @@ class CityCompPresenter {
         matchingJobs.add(processDuplicates(potentialDupes));
         potentialDupes.clear();
       }
-      else if (potentialDupes.isEmpty && !matchingJobs.contains(job[i])) {
+      else if (potentialDupes.isEmpty && matchingJobs.contains(cleanJob1[i])) {
         //No Match Found Placeholder
         matchingJobs.add(JobData(company: '', score: -1.0, job: 'N/A', location: 'N/A', date: '', salary: 'N/A', id: -1));
       }
     }
+
+    //adds all the parts of job2 that were missed during the previous section
+    for(int x = 0; x < job2.length; x++){
+      if(!duplicates.contains(x)){
+        matchingJobs.add(job2[x]);
+        matchingJobs.add(JobData(company: '', score: -1.0, job: 'N/A', location: 'N/A', date: '', salary: 'N/A', id: -1));
+      }
+    }
+
     return matchingJobs;
   }
 
   //combines duplicate job entries by averaging the salaries
   //potential error if hourly and yearly salaries are mixed
   JobData processDuplicates(List<JobData> jobs) {
-
+    String lowestString = "I throw errors";
+    String highestString = "I also throw errors";
     int lowestSalary = 0;
     int highestSalary = 0;
-    //should also have something to track which sources were used for the averag
+    //should also have something to track which sources were used for the average
 
     for (int i = 0; i < jobs.length; i++) {
       //Should start as '$100K - $158K (Glassdoor est.)'
       String salary = jobs[i].salary
       .replaceAll('\$','')
-      .replaceAll(' (Glassdoor est.)','')
-      .replaceAll(' (Employer est.)', '')
+      .replaceAll('(Glassdoor est.)','')
+      .replaceAll('(Employer est.)', '')
+      .replaceAll(' ', '')
       .trim();
       //Should be '100K-158K' by now, or '15.69PerHour'
 
-      // splits into '100K' and '158K'
-      String lowestString = salary.split('-').first;
-
-      //If only one estimate is provided for the salary
+      //adds "PerHour to the first split so it can be processed as an hourly wage"
+      if (salary.contains("PerHour")){
+      lowestString = salary.split('-').first;
+      lowestString += "PerHour"; 
       
-      //Ex: $15.69 Per Hour (Employer est.) or $120K (Employer est.)
-      if (lowestString == salary){
-      //Is something actually needed here
+      highestString = salary.split('-').last;
+      }
+      else{
+      // splits into '100K' and '158K'
+      lowestString = salary.split('-').first;
+      highestString = salary.split('-').last;
+
       }
 
-      String highestString = salary.split('-').last;
+
+      //If only one estimate is provided for the salary
+      //Ex: $15.69 Per Hour (Employer est.) or $120K (Employer est.)
+      if (lowestString == salary){
+        highestString = lowestString;
+      }
+
 
       //100000
       lowestSalary += convertSalaryStrings(lowestString);
@@ -113,20 +167,22 @@ class CityCompPresenter {
     highestSalary = (highestSalary/jobs.length).toInt();
 
     //converts back into '$100K - $158K (Glassdoor est.)' and returns
-    return JobData(company: '', score: -1.0, job: jobs[0].job, location: jobs[0].location, date: '', 
-    salary: "${convertSalaryInt((lowestSalary/jobs.length).toInt())}) - ${convertSalaryInt((highestSalary/jobs.length).toInt())} (B Team est.)"
+    return JobData(company: '', score: -1.0, job: jobs[0].job, location: "FIX ME!!!", date: '', 
+    salary: "${convertSalaryInt((lowestSalary/jobs.length).toInt())} - ${convertSalaryInt((highestSalary/jobs.length).toInt())} (B Team est.)"
     , id: -1); //placeholder
   }
 
+
+  //I think there's a bug with the math. check Software Engineer in Atlanta, GA.
   int convertSalaryStrings (String salary){
     int salAsInt = -9999999999999;
     
     if (salary.contains('K')){
-      salAsInt = int.parse(salary.replaceAll('k','000'));
+      salary = salary.replaceAll('K','000');
+      salAsInt = int.parse(salary);
     }
     else if (salary.contains('PerHour')){
       // woe upon the coder who must code me
-
 
     }
     else {

@@ -24,32 +24,68 @@ class _CityCompScreenState extends State<CityCompScreen> {
 
 
   Widget _buildJobCard(JobData job) {
+    
     return SizedBox(
       width: 200,
-      child: Card(
-        margin: const EdgeInsets.symmetric(
-          horizontal: 12, 
-          vertical: 6
-          ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.all(16),
-          title: Text(
-            job.job, 
-            style: const TextStyle(
-              fontWeight: FontWeight.bold
-                )
+      child: Row(
+        children: [
+          SizedBox(
+            width: 200,
+            child: Card(
+              margin: const EdgeInsets.symmetric(
+                horizontal: 12, 
+                vertical: 6
+                ),
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(16),
+                title: Text(
+                  job.job, 
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold
+                      ),
+                    ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Location: ${job.location}'),
+                      Text('Salary: ${job.salary}'),
+                    ],
+                  ),
+                ),
               ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Location: ${job.location}'),
-                    Text('Salary: ${job.salary}'),
-                  ]
-                )
-              )
+            ),
           ),
+          SizedBox(
+            width: 200,
+            child: Card(
+              margin: const EdgeInsets.symmetric(
+                horizontal: 12, 
+                vertical: 6
+                ),
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(16),
+                title: Text(
+                  job.job, 
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold
+                      ),
+                    ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Location: ${job.location}'),
+                      Text('Salary: ${job.salary}'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -59,8 +95,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
     Widget build(BuildContext context) {
     final jobs = presenter.searchJobs(_searchLocation, _searchJob);
     final jobs2 = presenter.searchJobs(_searchLocation2, _searchJob);
-
-
+    final matchedJobs = presenter.matchJobs(jobs,jobs2);
 
     return Scaffold(
       appBar: AppBar(
@@ -134,7 +169,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
                           child: SizedBox(
                             height: 500,
                             width: 200,
-                            child: jobs.isEmpty
+                            child: matchedJobs.isEmpty
                             ? Center(
                               child: Text(_searchLocation.isEmpty
                               ? 'Enter a city.'
@@ -143,29 +178,9 @@ class _CityCompScreenState extends State<CityCompScreen> {
                               ),
                             )
                             : ListView.builder(
-                              itemCount: jobs.length,
+                              itemCount: matchedJobs.length,
                               itemBuilder: (context, index) {
-                                return _buildJobCard(jobs[index]);
-                              },
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: SizedBox(
-                            height: 500,
-                            width: 200,
-                            child: jobs2.isEmpty
-                            ? Center(
-                              child: Text(_searchLocation2.isEmpty
-                              ? 'Enter a city.'
-                              : 'No jobs found in "$_searchLocation2".',
-                              textAlign: TextAlign.center,
-                              ),
-                            )
-                            : ListView.builder(
-                              itemCount: jobs2.length,
-                              itemBuilder: (context, index) {
-                                return _buildJobCard(jobs2[index]);
+                                return _buildJobCard(matchedJobs[index]);
                               },
                             ),
                           ),
