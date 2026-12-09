@@ -82,7 +82,7 @@ class CityCompPresenter {
 
     for (int i = 0; i < jobs.length; i++) {
       //Should start as '$100K - $158K (Glassdoor est.)'
-      String salary = jobs[i].salary
+      String salary = (jobs[i].salary?.toString() ?? '')
       .replaceAll('\$','')
       .replaceAll(' (Glassdoor est.)','')
       .replaceAll(' (Employer est.)', '')

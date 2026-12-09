@@ -172,7 +172,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
                                             _buildInfoRow(
                                               Icons.attach_money,
                                               'Salary',
-                                              _formatSalary(job.salary),
+                                              _formatSalary(double.tryParse(job.salary.toString()) ?? 0),
                                             ),
                                           ],
                                         ),
