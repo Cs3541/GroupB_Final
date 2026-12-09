@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "222673432708",
+    "project_id": "b-team-final-project",
+    "storage_bucket": "b-team-final-project.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:222673432708:android:3a790fa318fb5dc5fcd2d1",
+        "android_client_info": {
+          "package_name": "com.example.groupb_final"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2rv8gW5Wvqe3gNJhcYFRPbg5TvvK550E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

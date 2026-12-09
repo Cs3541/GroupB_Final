@@ -187,7 +187,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
                                             // Salary
                                             _buildInfo(
                                               'Salary',
-                                              _formatSalary(job.salary),
+                                              _formatSalary(double.tryParse(job.salary.toString()) ?? 0),
                                             ),
                                           ],
                                         ),

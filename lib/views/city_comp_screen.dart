@@ -1,3 +1,4 @@
+import '../models/job_data_model.dart';
 import 'package:flutter/material.dart';
 import '../presenters/city_comp_presenter.dart';
 
@@ -11,9 +12,56 @@ class CityCompScreen extends StatefulWidget {
 class _CityCompScreenState extends State<CityCompScreen> {
   final CityCompPresenter presenter = CityCompPresenter();
 
-  
+    String _searchJob = '';
+    String _searchLocation = '';
+    String _searchLocation2 = '';
+
+  @override
+  void initState() {
+    super.initState();
+    presenter.loadCsv();
+  }
+
+
+  Widget _buildJobCard(JobData job) {
+    return SizedBox(
+      width: 200,
+      child: Card(
+        margin: const EdgeInsets.symmetric(
+          horizontal: 12, 
+          vertical: 6
+          ),
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(16),
+          title: Text(
+            job.job, 
+            style: const TextStyle(
+              fontWeight: FontWeight.bold
+                )
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Location: ${job.location}'),
+                    Text('Salary: ${job.salary}'),
+                  ]
+                )
+              )
+          ),
+      ),
+    );
+  }
+
+
     @override
     Widget build(BuildContext context) {
+
+    final jobs = presenter.searchJobs(_searchLocation, _searchJob);
+    final jobs2 = presenter.searchJobs(_searchLocation2, _searchJob);
+
+
 
     return Scaffold(
       appBar: AppBar(
@@ -23,62 +71,113 @@ class _CityCompScreenState extends State<CityCompScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 200, 
-                      child:  
-                        TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Add Cities...',
-                            prefixIcon: const Icon(Icons.search),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          onChanged: (value) {
-                            setState(() {
-                              presenter.filterByCity(value);
-                            });
-                          },
-                        ),
+            SizedBox(
+              width: 380, 
+              child:  
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Add Job Title...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    Text("{jobData[0].company}"),
-                    Text("{jobData[0].job}"),
-                  ],
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                        _searchJob = value;
+                    });
+                  },
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    SizedBox(
-                      width: 200, 
-                      child:  
-                        TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Add Cities...',
-                            prefixIcon: const Icon(Icons.search),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          onChanged: (value) {
-                            setState(() {
-                              presenter.filterByCity(value);
-                            });
-                          },
-                        ),
-                    ),
-                    Text("{jobData[1].company}"),
-                    Text("{jobData[1].job}"),
-                  ],
-                ),
-              ],
             ),
-          ],
-        ),
-      ),
-    );
+            Row(
+              children: [
+                SizedBox(
+                  width: 200, 
+                  child:  
+                    TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Add Cities...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          _searchLocation = value;
+                        });
+                      },
+                    ),
+                ),
+                SizedBox(
+                  width: 200, 
+                  child:  
+                    TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Add Cities...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          _searchLocation2 = value;
+                        });
+                      },
+                    ),
+                ),  
+              ]
+            ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 500,
+                            width: 200,
+                            child: jobs.isEmpty
+                            ? Center(
+                              child: Text(_searchLocation.isEmpty
+                              ? 'Enter a city.'
+                              : 'No jobs found in "$_searchLocation".',
+                              textAlign: TextAlign.center,
+                              ),
+                            )
+                            : ListView.builder(
+                              itemCount: jobs.length,
+                              itemBuilder: (context, index) {
+                                return _buildJobCard(jobs[index]);
+                              },
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: SizedBox(
+                            height: 500,
+                            width: 200,
+                            child: jobs2.isEmpty
+                            ? Center(
+                              child: Text(_searchLocation2.isEmpty
+                              ? 'Enter a city.'
+                              : 'No jobs found in "$_searchLocation2".',
+                              textAlign: TextAlign.center,
+                              ),
+                            )
+                            : ListView.builder(
+                              itemCount: jobs2.length,
+                              itemBuilder: (context, index) {
+                                return _buildJobCard(jobs2[index]);
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              
+            ),
+          
+        );
   }
 }

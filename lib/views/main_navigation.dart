@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../home_screen.dart';
 import 'job_trends_screen.dart';
 import 'city_comp_screen.dart';
+import 'profile_screen.dart';
+import 'skill_investment_screen.dart';
+import 'interview_audio_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -17,6 +20,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const HomeScreen(),
     const CityCompScreen(),
     const AssignmentListScreen(),
+    ProfileScreen(),
+    const SkillInvestmentScreen(),
+    const InterviewAudioScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -30,6 +36,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Scaffold(
       body: _screens[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
+        selectedItemColor: Colors.blue,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         items: const [
@@ -44,6 +53,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.book),
             label: 'Job Trends',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          )
+            icon: Icon(Icons.bar_chart),
+            label: 'Skills',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.headphones),
+            label: 'Interview Audio',
           ),
         ],
       ),
