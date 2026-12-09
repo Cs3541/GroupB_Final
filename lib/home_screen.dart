@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'views/job_search_screen.dart';
+import 'views/job_data_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -9,7 +11,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -24,24 +25,47 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                  )
+                  ),
                 ),
+
                 const SizedBox(height: 24),
+
+                // Teammate's Job Search feature
                 ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const JobSearchScreen()),
-                );
-              },
-              icon: const Icon(Icons.note),
-              label: const Text('Search for jobs')
-            )
-              ]
-            )
-          )
-        ]
-      )
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const JobSearchScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.note),
+                  label: const Text('Search for jobs'),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Your AI Career Search feature
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const JobDataScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.work),
+                  label: const Text('AI Career Search'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

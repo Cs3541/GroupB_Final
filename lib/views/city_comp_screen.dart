@@ -14,7 +14,6 @@ class _CityCompScreenState extends State<CityCompScreen> {
   
     @override
     Widget build(BuildContext context) {
-      final jobData = presenter.loadCsv();
 
     return Scaffold(
       appBar: AppBar(

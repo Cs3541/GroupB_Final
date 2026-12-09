@@ -10,21 +10,22 @@ class JobDataPresenter {
 
   List<JobData> get jobData => List.unmodifiable(_jobData);
 
+  // Load the AI Career Search CSV dataset.
   Future<void> loadJobData() async {
     const csvPath =
         'lib/CSV_Files/Future of Jobs AI Dataset sorted.csv';
 
     final csvString = await rootBundle.loadString(csvPath);
 
-    final rows = const CsvToListConverter(
-      shouldParseNumbers: false,
-    ).convert(csvString);
+    // Decode the CSV using csv package version 8.
+    final rows = Csv().decode(csvString);
 
     if (rows.isEmpty) {
       _jobData.clear();
       return;
     }
 
+    // Read and clean the CSV headers.
     final headers = rows.first.map((header) {
       return header
           .toString()
@@ -52,14 +53,14 @@ class JobDataPresenter {
 
     _jobData.clear();
 
-    for (final row in rows.skip(1)) {
-      final requiredIndex = [
-        titleIndex,
-        experienceIndex,
-        educationIndex,
-        salaryIndex,
-      ].reduce((a, b) => a > b ? a : b);
+    final requiredIndex = [
+      titleIndex,
+      experienceIndex,
+      educationIndex,
+      salaryIndex,
+    ].reduce((int a, int b) => a > b ? a : b);
 
+    for (final row in rows.skip(1)) {
       if (row.length <= requiredIndex) {
         continue;
       }
@@ -82,6 +83,7 @@ class JobDataPresenter {
     debugPrint('JOBS LOADED: ${_jobData.length}');
   }
 
+  // Search job titles.
   List<JobData> searchJobs(String searchText) {
     final query = searchText.trim().toLowerCase();
 
