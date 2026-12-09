@@ -32,6 +32,18 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _loginAsGuest() async {
+    final error = await _presenter.loginAsGuest();
+    if(error != null) {
+      setState(() => _errorMessage = error);
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainNavigationScreen())
+      );
+    }
+  }
+
   void _handlePasswordReset() async {
     final email = _emailController.text.trim();
 
@@ -78,6 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 20),
             ElevatedButton(onPressed: _handleLogin, child: const Text('Login')),
+            ElevatedButton(onPressed: _loginAsGuest, child: const Text('Login as Guest')),
             TextButton(onPressed: _handlePasswordReset, child: const Text('Forgot Password?')),
             TextButton(
               onPressed: () {

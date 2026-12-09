@@ -17,7 +17,15 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
   @override
   void initState() {
     super.initState();
-    _presenter.loadCsv();
+    _loadJobs();
+  }
+
+  Future<void> _loadJobs() async {
+    await _presenter.loadCsv();
+
+    if(mounted){
+      setState(() {});
+    }
   }
 
   Widget _buildJobCard(JobData job) {
