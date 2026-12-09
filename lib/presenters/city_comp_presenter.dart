@@ -106,8 +106,8 @@ class CityCompPresenter {
     //adds all the parts of job2 that were missed during the previous section
     for(int x = 0; x < job2.length; x++){
       if(!duplicates.contains(x)){
-        matchingJobs.add(job2[x]);
         matchingJobs.add(JobData(company: '', score: -1.0, job: 'N/A', location: 'N/A', date: '', salary: 'N/A', id: -1));
+        matchingJobs.add(job2[x]);
       }
     }
 

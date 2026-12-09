@@ -23,14 +23,15 @@ class _CityCompScreenState extends State<CityCompScreen> {
   }
 
 
-  Widget _buildJobCard(JobData job) {
-    
-    return SizedBox(
-      width: 200,
-      child: Row(
+  Widget _buildJobCard(List<JobData> jobbing, int index1, int index2) {
+
+    return Container(
+      color: Colors.blueGrey,
+        child: Row(
         children: [
           SizedBox(
             width: 200,
+            height: 300,
             child: Card(
               margin: const EdgeInsets.symmetric(
                 horizontal: 12, 
@@ -39,7 +40,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
               child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
                 title: Text(
-                  job.job, 
+                  jobbing[index1].job, 
                   style: const TextStyle(
                     fontWeight: FontWeight.bold
                       ),
@@ -49,8 +50,8 @@ class _CityCompScreenState extends State<CityCompScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Location: ${job.location}'),
-                      Text('Salary: ${job.salary}'),
+                      Text('Location: ${jobbing[index1].location}'),
+                      Text('Salary: ${jobbing[index1].salary}'),
                     ],
                   ),
                 ),
@@ -59,6 +60,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
           ),
           SizedBox(
             width: 200,
+            height: 300,
             child: Card(
               margin: const EdgeInsets.symmetric(
                 horizontal: 12, 
@@ -67,7 +69,7 @@ class _CityCompScreenState extends State<CityCompScreen> {
               child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
                 title: Text(
-                  job.job, 
+                  jobbing[index2].job, 
                   style: const TextStyle(
                     fontWeight: FontWeight.bold
                       ),
@@ -77,8 +79,8 @@ class _CityCompScreenState extends State<CityCompScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Location: ${job.location}'),
-                      Text('Salary: ${job.salary}'),
+                      Text('Location: ${jobbing[index2].location}'),
+                      Text('Salary: ${jobbing[index2].salary}'),
                     ],
                   ),
                 ),
@@ -178,9 +180,11 @@ class _CityCompScreenState extends State<CityCompScreen> {
                               ),
                             )
                             : ListView.builder(
-                              itemCount: matchedJobs.length,
+                              itemCount: (matchedJobs.length/2).toInt(),
                               itemBuilder: (context, index) {
-                                return _buildJobCard(matchedJobs[index]);
+                                final int index1 = index * 2;
+                                final int index2 = index1 + 1;
+                                return _buildJobCard(matchedJobs, index1, index2);
                               },
                             ),
                           ),
