@@ -54,7 +54,8 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   assets:
-    - lib/CSV_Files/
+    - lib/CSV_Files/Future of Jobs AI Dataset sorted.csv
+    - lib/CSV_Files/Software Engineer Salaries Cleaned.csv
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
