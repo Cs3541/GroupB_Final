@@ -13,6 +13,7 @@ class JobDataScreen extends StatefulWidget {
 
 class _JobDataScreenState extends State<JobDataScreen> {
   final JobDataPresenter presenter = JobDataPresenter();
+
   final TextEditingController _searchController =
       TextEditingController();
 
@@ -53,8 +54,20 @@ class _JobDataScreenState extends State<JobDataScreen> {
     });
   }
 
-  String _formatSalary(double salary) {
-    return '\$${salary.toStringAsFixed(2)}';
+  String _formatSalary(Object? salary) {
+    if (salary == null) {
+      return 'Not specified';
+    }
+
+    if (salary is num) {
+      return '\$${salary.toStringAsFixed(2)}';
+    }
+
+    final salaryText = salary.toString().trim();
+
+    return salaryText.isEmpty
+        ? 'Not specified'
+        : salaryText;
   }
 
   @override
@@ -68,7 +81,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('AI Career Search'),
-        centerTitle: true,
+        centerTitle: false,
       ),
       body: _isLoading
           ? const Center(
@@ -86,8 +99,9 @@ class _JobDataScreenState extends State<JobDataScreen> {
                 )
               : Column(
                   children: [
+                    // Search bar
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(12),
                       child: TextField(
                         controller: _searchController,
                         onChanged: _searchJobs,
@@ -95,7 +109,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
                           hintText: 'Search for a job title...',
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: IconButton(
-                            icon: const Icon(Icons.clear),
+                            icon: const Icon(Icons.close),
                             onPressed: () {
                               _searchController.clear();
                               _searchJobs('');
@@ -108,11 +122,12 @@ class _JobDataScreenState extends State<JobDataScreen> {
                       ),
                     ),
 
+                    // Search results
                     Expanded(
                       child: _searchController.text.trim().isEmpty
                           ? const Center(
                               child: Text(
-                                'Enter a job title to find career information.',
+                                'Search for a job title to see results.',
                                 textAlign: TextAlign.center,
                               ),
                             )
@@ -124,7 +139,8 @@ class _JobDataScreenState extends State<JobDataScreen> {
                                 )
                               : ListView.builder(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
+                                    horizontal: 12,
+                                    vertical: 4,
                                   ),
                                   itemCount: _searchResults.length,
                                   itemBuilder: (context, index) {
@@ -134,43 +150,42 @@ class _JobDataScreenState extends State<JobDataScreen> {
                                       margin: const EdgeInsets.only(
                                         bottom: 12,
                                       ),
-                                      elevation: 3,
+                                      elevation: 2,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(14),
+                                      ),
                                       child: Padding(
                                         padding: const EdgeInsets.all(16),
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
+                                            // Job title
                                             Text(
                                               job.name,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .titleLarge
-                                                  ?.copyWith(
-                                                    fontWeight:
-                                                        FontWeight.bold,
-                                                  ),
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
-                                            const SizedBox(height: 12),
 
-                                            _buildInfoRow(
-                                              Icons.work_outline,
+                                            const SizedBox(height: 10),
+
+                                            // Experience
+                                            _buildInfo(
                                               'Experience Level',
                                               job.experienceLevel,
                                             ),
 
-                                            const SizedBox(height: 8),
-
-                                            _buildInfoRow(
-                                              Icons.school_outlined,
+                                            // Education
+                                            _buildInfo(
                                               'Education Requirement',
                                               job.educationLevel,
                                             ),
 
-                                            const SizedBox(height: 8),
-
-                                            _buildInfoRow(
-                                              Icons.attach_money,
+                                            // Salary
+                                            _buildInfo(
                                               'Salary',
                                               _formatSalary(double.tryParse(job.salary.toString()) ?? 0),
                                             ),
@@ -186,33 +201,17 @@ class _JobDataScreenState extends State<JobDataScreen> {
     );
   }
 
-  Widget _buildInfoRow(
-    IconData icon,
-    String label,
-    String value,
-  ) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 20),
-        const SizedBox(width: 8),
-        Expanded(
-          child: RichText(
-            text: TextSpan(
-              style: DefaultTextStyle.of(context).style,
-              children: [
-                TextSpan(
-                  text: '$label: ',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                TextSpan(text: value),
-              ],
-            ),
-          ),
+  Widget _buildInfo(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Text(
+        '$label: $value',
+        style: TextStyle(
+          fontSize: 14,
+          color: Colors.grey.shade700,
+          height: 1.4,
         ),
-      ],
+      ),
     );
   }
 }
