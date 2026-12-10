@@ -3,6 +3,8 @@ import '../home_screen.dart';
 import 'job_trends_screen.dart';
 import 'city_comp_screen.dart';
 import 'profile_screen.dart';
+import 'skill_investment_screen.dart';
+import 'interview_audio_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -19,6 +21,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const CityCompScreen(),
     const AssignmentListScreen(),
     ProfileScreen(),
+    const SkillInvestmentScreen(),
+    const InterviewAudioScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -34,6 +38,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: Colors.blue,
         unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         items: const [
@@ -53,6 +58,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Icon(Icons.person),
             label: 'Profile',
           )
+            icon: Icon(Icons.bar_chart),
+            label: 'Skills',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.headphones),
+            label: 'Interview Audio',
+          ),
         ],
       ),
     );
