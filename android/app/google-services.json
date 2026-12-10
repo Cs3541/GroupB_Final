@@ -12,7 +12,12 @@
           "package_name": "com.example.groupb_final"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "222673432708-k8lcm1fnhjfmoq3jkpsbs05130tqfm7e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyB2rv8gW5Wvqe3gNJhcYFRPbg5TvvK550E"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "222673432708-k8lcm1fnhjfmoq3jkpsbs05130tqfm7e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

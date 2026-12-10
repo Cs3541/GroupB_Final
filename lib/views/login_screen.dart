@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../presenters/auth_presenter.dart';
 import 'main_navigation.dart';
 import 'signup_screen.dart';
+import '../presenters/google_auth_presenter.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,6 +15,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _presenter = AuthPresenter();
+  final _googlePresenter = GoogleAuthPresenter();
 
   String? _errorMessage;
 
@@ -40,6 +42,23 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const MainNavigationScreen())
+      );
+    }
+  }
+
+  void _loginWithGoogle() async {
+    final error = await _googlePresenter.signInWithGoogle();
+
+    if(!mounted) return;
+
+    if(error != null) {
+      setState(() => _errorMessage = error);
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const MainNavigationScreen()
+        )
       );
     }
   }
@@ -91,6 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 20),
             ElevatedButton(onPressed: _handleLogin, child: const Text('Login')),
             ElevatedButton(onPressed: _loginAsGuest, child: const Text('Login as Guest')),
+            ElevatedButton(onPressed: _loginWithGoogle, child: const Text('Login with Google')),
             TextButton(onPressed: _handlePasswordReset, child: const Text('Forgot Password?')),
             TextButton(
               onPressed: () {
