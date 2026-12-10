@@ -37,6 +37,9 @@ class _JobDataScreenState extends State<JobDataScreen> {
       setState(() {
         _isLoading = false;
         _errorMessage = null;
+
+        // Show every job immediately when the page opens.
+        _searchResults = presenter.jobData;
       });
     } catch (error) {
       if (!mounted) return;
@@ -50,7 +53,12 @@ class _JobDataScreenState extends State<JobDataScreen> {
 
   void _searchJobs(String query) {
     setState(() {
-      _searchResults = presenter.searchJobs(query);
+      if (query.trim().isEmpty) {
+        // Clearing the search restores the full job list.
+        _searchResults = presenter.jobData;
+      } else {
+        _searchResults = presenter.searchJobs(query);
+      }
     });
   }
 
@@ -60,14 +68,14 @@ class _JobDataScreenState extends State<JobDataScreen> {
     }
 
     if (salary is num) {
-      return '\$${salary.toStringAsFixed(2)}';
+      return '${salary.toStringAsFixed(2)} per month';
     }
 
     final salaryText = salary.toString().trim();
 
     return salaryText.isEmpty
         ? 'Not specified'
-        : salaryText;
+        : '$salaryText per month';
   }
 
   @override
@@ -81,7 +89,6 @@ class _JobDataScreenState extends State<JobDataScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('AI Career Search'),
-        centerTitle: false,
       ),
       body: _isLoading
           ? const Center(
@@ -116,102 +123,69 @@ class _JobDataScreenState extends State<JobDataScreen> {
                             },
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(5),
                           ),
                         ),
                       ),
                     ),
 
-                    // Search results
+                    // Job listings
                     Expanded(
-                      child: _searchController.text.trim().isEmpty
+                      child: _searchResults.isEmpty
                           ? const Center(
                               child: Text(
-                                'Search for a job title to see results.',
-                                textAlign: TextAlign.center,
+                                'No jobs available.',
                               ),
                             )
-                          : _searchResults.isEmpty
-                              ? const Center(
-                                  child: Text(
-                                    'No matching jobs found. Try another title.',
-                                  ),
-                                )
-                              : ListView.builder(
-                                  padding: const EdgeInsets.symmetric(
+                          : ListView.builder(
+                              itemCount: _searchResults.length,
+                              padding: const EdgeInsets.only(
+                                bottom: 12,
+                              ),
+                              itemBuilder: (context, index) {
+                                final job = _searchResults[index];
+
+                                return Card(
+                                  margin: const EdgeInsets.symmetric(
                                     horizontal: 12,
-                                    vertical: 4,
+                                    vertical: 6,
                                   ),
-                                  itemCount: _searchResults.length,
-                                  itemBuilder: (context, index) {
-                                    final job = _searchResults[index];
-
-                                    return Card(
-                                      margin: const EdgeInsets.only(
-                                        bottom: 12,
+                                  child: ListTile(
+                                    contentPadding:
+                                        const EdgeInsets.all(16),
+                                    title: Text(
+                                      job.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
                                       ),
-                                      elevation: 2,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(14),
+                                    ),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: 8,
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(16),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            // Job title
-                                            Text(
-                                              job.name,
-                                              style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-
-                                            const SizedBox(height: 10),
-
-                                            // Experience
-                                            _buildInfo(
-                                              'Experience Level',
-                                              job.experienceLevel,
-                                            ),
-
-                                            // Education
-                                            _buildInfo(
-                                              'Education Requirement',
-                                              job.educationLevel,
-                                            ),
-
-                                            // Salary
-                                            _buildInfo(
-                                              'Salary',
-                                              _formatSalary(double.tryParse(job.salary.toString()) ?? 0),
-                                            ),
-                                          ],
-                                        ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Experience: ${job.experienceLevel}',
+                                          ),
+                                          Text(
+                                            'Education: ${job.educationLevel}',
+                                          ),
+                                          Text(
+                                            'Salary: ${_formatSalary(job.salary)}',
+                                          ),
+                                        ],
                                       ),
-                                    );
-                                  },
-                                ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                     ),
                   ],
                 ),
-    );
-  }
-
-  Widget _buildInfo(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
-      child: Text(
-        '$label: $value',
-        style: TextStyle(
-          fontSize: 14,
-          color: Colors.grey.shade700,
-          height: 1.4,
-        ),
-      ),
     );
   }
 }
