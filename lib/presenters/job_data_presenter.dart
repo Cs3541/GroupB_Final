@@ -19,7 +19,6 @@ class JobDataPresenter {
 
     // Decode the CSV using csv package version 8.
     final rows = Csv().decode(csvString);
-    final rows = const CsvDecoder().convert(csvString);
 
     if (rows.isEmpty) {
       _jobData.clear();
