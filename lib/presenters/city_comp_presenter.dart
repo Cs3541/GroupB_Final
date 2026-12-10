@@ -46,7 +46,6 @@ class CityCompPresenter {
     return matchingJobs;
   }
   
-  //Error here for jobs in job2 that don't get matched won't be shown.
   List<JobData> matchJobs(List<JobData> job, List<JobData> job2) {
     List<JobData> matchingJobs = [];
     List<JobData> potentialDupes = [];
@@ -104,6 +103,7 @@ class CityCompPresenter {
     }
 
     //adds all the parts of job2 that were missed during the previous section
+    //Might turn this section off.
     for(int x = 0; x < job2.length; x++){
       if(!duplicates.contains(x)){
         matchingJobs.add(JobData(company: '', score: -1.0, job: 'N/A', location: 'N/A', date: '', salary: 'N/A', id: -1));
@@ -115,7 +115,6 @@ class CityCompPresenter {
   }
 
   //combines duplicate job entries by averaging the salaries
-  //potential error if hourly and yearly salaries are mixed
   JobData processDuplicates(List<JobData> jobs) {
     String lowestString = "I throw errors";
     String highestString = "I also throw errors";
@@ -167,8 +166,8 @@ class CityCompPresenter {
     highestSalary = (highestSalary/jobs.length).toInt();
 
     //converts back into '$100K - $158K (Glassdoor est.)' and returns
-    return JobData(company: '', score: -1.0, job: jobs[0].job, location: "FIX ME!!!", date: '', 
-    salary: "${convertSalaryInt((lowestSalary/jobs.length).toInt())} - ${convertSalaryInt((highestSalary/jobs.length).toInt())} (B Team est.)"
+    return JobData(company: '', score: -1.0, job: jobs[0].job, location: combineDupeLocations(jobs), date: '', 
+    salary: "${convertSalaryInt(lowestSalary)} - ${convertSalaryInt(highestSalary)} (B Team est.)"
     , id: -1); //placeholder
   }
 
@@ -182,8 +181,14 @@ class CityCompPresenter {
       salAsInt = int.parse(salary);
     }
     else if (salary.contains('PerHour')){
-      // woe upon the coder who must code me
+      double hourlyToSal = double.parse(salary.replaceAll('PerHour', ''));
+      
+      // using 43 hours per week to convert into a salary https://devsdata.com/how-many-hours-do-software-engineers-work-life-balance-across-regions/
+      hourlyToSal = hourlyToSal * 43;
+      // Averaging 52 weeks a year      
+      hourlyToSal = hourlyToSal * 52;
 
+      salAsInt = hourlyToSal.round();
     }
     else {
       salAsInt = int.parse(salary);
@@ -198,8 +203,38 @@ class CityCompPresenter {
     if (stringSal.contains('000')){
       stringSal = stringSal.replaceAll('000', 'K');
     }
+    //rounds the salary to the nearest $1000
+    else if (salary >= 1000){
+      double temp = salary/1000;
+      stringSal = temp.toStringAsFixed(1);
+      stringSal += 'K';
+    }
     
     return "\$$stringSal";
+  }
+
+  String combineDupeLocations (List<JobData> jobs){
+    String combinedLoc = '';
+    String stateCountry = '';
+
+    for (int i = 0; i < jobs.length; i++) {
+      if (combinedLoc.isEmpty){
+        combinedLoc += jobs[i].location.split(',').first;
+        stateCountry += jobs[i].location.split(',').last;
+      }
+      else{
+        //Prevents duplicate cities from polluting the location bar.
+        if (!combinedLoc.contains(jobs[i].location.split(',').first)){
+          combinedLoc += ' / ${jobs[i].location.split(',').first}';
+        }
+        //Prevents duplicate states/countries from polluting the location bar.
+        if (!stateCountry.contains(jobs[i].location.split(',').last)){
+          stateCountry += ', ${jobs[i].location.split(',').last}';
+        }
+      } 
+    }
+
+    return '$combinedLoc$stateCountry';
   }
 
 }
