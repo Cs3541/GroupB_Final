@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthModel {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -18,6 +19,51 @@ class AuthModel {
       return null;
     } catch (e) {
       return e.toString();
+    }
+  }
+
+  Future<String?> signInWithGoogle() async {
+    try {
+      final GoogleSignInAccount? googleUser = 
+        await GoogleSignIn.instance.authenticate();
+      
+      if (googleUser == null) {
+        return 'Google sign-in was cancelled';
+      }
+
+      final GoogleSignInAuthentication googleAuth = 
+        googleUser.authentication;
+
+      if (googleAuth.idToken == null) {
+        return 'Google did not provide an ID token';
+      }
+      
+      final AuthCredential credential = 
+        GoogleAuthProvider.credential(
+          idToken: googleAuth.idToken
+      );
+
+      final UserCredential userCredential = 
+        await _auth.signInWithCredential(credential);
+      
+      final user = userCredential.user;
+
+      if (user == null) {
+        return 'Firebase futhentication failed';
+      }
+
+      print('Google sign-in successful');
+      print('Name: ${user.displayName}');
+      print('Email: ${user.email}');
+      print('UID: ${user.uid}');
+      print('Anonymous?: ${user.isAnonymous}');
+
+      return null;
+
+    } on FirebaseAuthException catch (e) {
+      return 'Firebase error (${e.code}): ${e.message}';
+    } catch (e) {
+      return 'Google sign-in error: $e';
     }
   }
 
