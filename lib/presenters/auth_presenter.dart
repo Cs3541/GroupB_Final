@@ -11,6 +11,10 @@ class AuthPresenter {
     return _model.loginAsGuest();
   }
 
+  Future<String?> signInWithGoogle() {
+    return _model.signInWithGoogle();
+  }
+
   Future<String?> signUp(String email, String password) {
     return _model.signUp(email, password);
   }

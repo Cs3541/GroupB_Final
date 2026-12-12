@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../presenters/auth_presenter.dart';
 import 'main_navigation.dart';
 import 'signup_screen.dart';
-import '../presenters/google_auth_presenter.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,7 +14,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _presenter = AuthPresenter();
-  final _googlePresenter = GoogleAuthPresenter();
 
   String? _errorMessage;
 
@@ -47,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _loginWithGoogle() async {
-    final error = await _googlePresenter.signInWithGoogle();
+    final error = await _presenter.signInWithGoogle();
 
     if(!mounted) return;
 

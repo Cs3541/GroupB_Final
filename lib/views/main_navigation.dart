@@ -57,7 +57,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
-          )
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.bar_chart),
             label: 'Skills',
           ),
