@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../home_screen.dart';
 import 'job_trends_screen.dart';
 import 'city_comp_screen.dart';
+import 'career_goal_screen.dart';
 import 'profile_screen.dart';
 import 'skill_investment_screen.dart';
 import 'interview_audio_screen.dart';
@@ -20,6 +21,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const HomeScreen(),
     const CityCompScreen(),
     const AssignmentListScreen(),
+    const CareerGoalScreen(),
     ProfileScreen(),
     const SkillInvestmentScreen(),
     const InterviewAudioScreen(),
@@ -55,6 +57,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Job Trends',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.folder),
+            label: 'Career Goals',
+          ),
+
             icon: Icon(Icons.person),
             label: 'Profile',
           ),
