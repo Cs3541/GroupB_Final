@@ -62,6 +62,45 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
     );
   }
 
+  void _addSubGoalsDialog(int mainGoalIndex) {
+    String newSubGoal = '';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add New Sub Goals'),
+
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                decoration: const InputDecoration(hintText: 'Enter your new sub goal'),
+                onChanged: (value) {
+                  newSubGoal = value;
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context), //Cancel button
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                _careers.addNewSubGoals(newSubGoal, mainGoalIndex);
+                  setState(() {});
+                  Navigator.pop(context); //Close dialog
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,15 +121,44 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
           itemCount: _careers.goals.length,
             itemBuilder: (context, index) {
               final mainGoal = goals[index];
-                return CheckboxListTile(
-                  activeColor: Colors.grey.shade900,
-                  title: Text(mainGoal.goals),
-                  value: mainGoal.isCompleted,
-                    onChanged: (_) async {
-                      _careers.toggleGoalCompleted(index);
-                      setState(() {});
-                    },
-                );
+                return
+                    ExpansionTile(
+                      title: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                      Text(mainGoal.goals),
+                      TextButton(
+                        onPressed: () async{
+                          _addSubGoalsDialog(index);
+                          setState(() {});
+                          }, 
+                        child: const Icon(Icons.add))
+                        ],
+                      ),
+                      children: [
+                        SizedBox(
+                          height: mainGoal.subGoals.length * 60,
+                          child: 
+                        ListView.builder(
+                          itemCount: mainGoal.subGoals.length,
+                          itemBuilder: (context, index2){
+                            final subGoal = mainGoal.subGoals[index2];
+                            return CheckboxListTile(
+                              activeColor: Colors.grey.shade900,
+                              title: Text(subGoal.goals),
+                              value: subGoal.isCompleted,
+                                onChanged: (_) async {
+                                  _careers.toggleGoalCompleted(index, index2);
+                                  setState(() {});
+                                },
+                            );
+                          }
+                        )
+                        )
+                      ]
+                      
+                    );
+                    
             },
           ),
       floatingActionButton: FloatingActionButton(
