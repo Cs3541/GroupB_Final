@@ -6,6 +6,7 @@ import 'career_goal_screen.dart';
 import 'profile_screen.dart';
 import 'skill_investment_screen.dart';
 import 'interview_audio_screen.dart';
+import 'calendar_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -25,6 +26,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ProfileScreen(),
     const SkillInvestmentScreen(),
     const InterviewAudioScreen(),
+    const CalendarScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -61,6 +63,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Career Goals',
           ),
 
+          BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
           ),
@@ -71,6 +74,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.headphones),
             label: 'Interview Audio',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_today),
+            label: 'Calendar',
           ),
         ],
       ),

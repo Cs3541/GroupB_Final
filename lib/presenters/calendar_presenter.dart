@@ -10,7 +10,7 @@ class CalendarPresenter {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Retrieve all calendar events belonging to the current user
+  // Get all events belonging to the logged-in user.
   Future<List<CalendarEvent>> loadEvents() async {
     final user = _auth.currentUser;
 
@@ -18,8 +18,9 @@ class CalendarPresenter {
       return [];
     }
 
-    final snapshot =
-        await _database.child('calendar_events/${user.uid}').get();
+    final snapshot = await _database
+        .child('calendar_events/${user.uid}')
+        .get();
 
     if (!snapshot.exists || snapshot.value == null) {
       return [];
@@ -35,7 +36,7 @@ class CalendarPresenter {
     }).toList();
   }
 
-  // Add a new calendar event to Firebase
+  // Add a new event.
   Future<void> addEvent({
     required String title,
     required String description,
@@ -49,8 +50,9 @@ class CalendarPresenter {
       throw Exception('User is not logged in.');
     }
 
-    final eventReference =
-        _database.child('calendar_events/${user.uid}').push();
+    final eventReference = _database
+        .child('calendar_events/${user.uid}')
+        .push();
 
     final event = CalendarEvent(
       id: eventReference.key!,
@@ -64,7 +66,7 @@ class CalendarPresenter {
     await eventReference.set(event.toMap());
   }
 
-  // Delete an existing calendar event
+  // Delete an event.
   Future<void> deleteEvent(String eventId) async {
     final user = _auth.currentUser;
 
@@ -77,13 +79,21 @@ class CalendarPresenter {
         .remove();
   }
 
-  // Retrieve events belonging to a specific date
+  // Get events for a selected date.
   Future<List<CalendarEvent>> getEventsForDate(
-      String date) async {
+    String date,
+  ) async {
     final events = await loadEvents();
 
-    return events.where((event) {
+    final filteredEvents = events.where((event) {
       return event.date == date;
     }).toList();
+
+    // HH:mm format sorts chronologically as text.
+    filteredEvents.sort(
+      (a, b) => a.startTime.compareTo(b.startTime),
+    );
+
+    return filteredEvents;
   }
 }

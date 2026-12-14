@@ -16,20 +16,20 @@ class CalendarEvent {
     required this.endTime,
   });
 
-  // Converter for Firebase data into a CalendarEvent object
   factory CalendarEvent.fromMap(
-      String id, Map<dynamic, dynamic> data) {
+    String id,
+    Map<dynamic, dynamic> data,
+  ) {
     return CalendarEvent(
       id: id,
-      title: data['title'] ?? '',
-      description: data['description'] ?? '',
-      date: data['date'] ?? '',
-      startTime: data['startTime'] ?? '',
-      endTime: data['endTime'] ?? '',
+      title: data['title']?.toString() ?? '',
+      description: data['description']?.toString() ?? '',
+      date: data['date']?.toString() ?? '',
+      startTime: data['startTime']?.toString() ?? '',
+      endTime: data['endTime']?.toString() ?? '',
     );
   }
 
-  // Converter for converting a CalendarEvent object into Firebase data
   Map<String, dynamic> toMap() {
     return {
       'title': title,
