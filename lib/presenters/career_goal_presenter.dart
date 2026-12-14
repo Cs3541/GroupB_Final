@@ -22,9 +22,9 @@ class CareerGoalPresenter {
     _goals[goalIndex].subGoals[subIndex].isCompleted = !_goals[goalIndex].subGoals[subIndex].isCompleted;
   }
 
-  Future<void> addNewSubGoals(String newSubGoal, int mainGoalIndex, int subGoalListLength) async{
-    await CareerGoal.addSubGoal(newSubGoal, mainGoalIndex, subGoalListLength);
-    _goals[mainGoalIndex].subGoals.add(CareerGoal(id: subGoalListLength, goals: newSubGoal, subGoals: []));
+  Future<void> addNewSubGoals(String newSubGoal, int mainGoalIndex) async{
+    await CareerGoal.addSubGoal(newSubGoal, mainGoalIndex, _goals[mainGoalIndex].subGoals.length);
+    _goals[mainGoalIndex].subGoals.add(CareerGoal(id: _goals[mainGoalIndex].subGoals.length, goals: newSubGoal, subGoals: []));
   }
 
 }

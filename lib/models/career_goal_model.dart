@@ -17,10 +17,12 @@ class CareerGoal {
     if (rawSubGoals is! Map) return [];
 
     return rawSubGoals.entries.map((entry) {
+      final subGoalMap = Map<dynamic, dynamic>.from(entry.value as Map);
+      
       return CareerGoal(
         goals: entry.key.toString(),
         subGoals: [],
-        isCompleted: entry.value == true,
+        isCompleted: subGoalMap['isCompleted'],
       );
     }).toList();
   }
@@ -56,12 +58,6 @@ static Future<List<CareerGoal>> fetchGoals() async {
     if (userId == null) return;
 
     final newRef = _db.child('Career Goals/$userId').push();
-    
-    Map<String, bool> userMap = {
-      for (var subGoal in subGoals) subGoal.goals: subGoal.isCompleted,
-    };
-
-
 
     await newRef.set({
         'id': length,
@@ -85,9 +81,12 @@ static Future<void> addSubGoal(String subGoal, int targetGoalId, int subGoalList
     final data = Map<dynamic, dynamic>.from(snapshot.value as Map);
     for (final entry in data.entries) {
       if (entry.value is! Map) continue;
+      
       final goalMap = Map<dynamic, dynamic>.from(entry.value as Map);
+      
       if (goalMap['id'] == targetGoalId) {
         final pushKey = entry.key.toString();
+        
         await _db.child('Career Goals/$userId/$pushKey/subGoals').update({
           subGoal: {
             'goals': subGoal,
@@ -104,20 +103,32 @@ static Future<void> addSubGoal(String subGoal, int targetGoalId, int subGoalList
     final userId = _auth.currentUser?.uid;
     if (userId == null || index < 0 || index >= goalList.length) return;
         final snapshot = await _db.child('Career Goals/$userId').get();
+    
     if (!snapshot.exists || snapshot.value is! Map) return;
 
     final data = Map<dynamic, dynamic>.from(snapshot.value as Map);
     for (final entry in data.entries) {
       if (entry.value is! Map) continue;
-      final goalMap = Map<dynamic, dynamic>.from(entry.value as Map);
-      if (goalMap['id'] == index) {
-        for (final entry in data.entries) {
-          if (entry.value is! Map) continue;
-          final goalMap = Map<dynamic, dynamic>.from(entry.value as Map);
-          if (goalMap['id'] == index) {
-            final pushKey = entry.key.toString();
-            await _db.child('Career Goals/$userId/$pushKey/subGoals').update({              
-              'isCompleted': !goalList[index].isCompleted,
+      
+      final mainMap = Map<dynamic, dynamic>.from(entry.value as Map);
+      
+      if (mainMap['id'] == index) {
+        final mainKey = entry.key.toString();
+        
+        final snapshot = await _db.child('Career Goals/$userId/$mainKey/subGoals').get();
+        final subData = Map<dynamic, dynamic>.from(snapshot.value as Map);
+
+
+        for (final entry2 in subData.entries) {
+          if (entry2.value is! Map) continue;
+
+            final subMap = Map<dynamic, dynamic>.from(entry2.value as Map);
+ 
+          if (subMap['id'] == subGoalIndex) {
+            final subKey = entry2.key.toString();
+            
+            await _db.child('Career Goals/$userId/$mainKey/subGoals/$subKey').update({              
+              'isCompleted': !goalList[index].subGoals[subGoalIndex].isCompleted,
             });
             return;
           }
