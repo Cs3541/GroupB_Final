@@ -1,8 +1,10 @@
-
 class JobData {
+  // AI Career Search fields
   final String name;
   final String experienceLevel;
   final String educationLevel;
+
+  // Teammate's job search fields
   final String company;
   final double? score;
   final String job;
@@ -25,15 +27,4 @@ class JobData {
     this.id = 0,
     this.description,
   });
-
-  factory JobData.fromCsv(Map<String, String> row) {
-    return JobData(
-      name: row['job_title'] ?? '',
-      experienceLevel:
-          row['experience_level'] ?? 'Not specified',
-      educationLevel:
-          row['education_level'] ?? 'Not specified',
-      salary: double.tryParse(row['salary'] ?? '') ?? 0.0,
-    );
-  }
 }

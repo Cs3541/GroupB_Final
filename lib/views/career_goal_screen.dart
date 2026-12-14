@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import '../presenters/career_goal_presenter.dart';
+import '../models/career_goal_model.dart';
+
+class CareerGoalScreen extends StatefulWidget {
+  const CareerGoalScreen({super.key});
+
+  @override
+  State<CareerGoalScreen> createState() => _CareerGoalScreenState();
+}
+
+class _CareerGoalScreenState extends State<CareerGoalScreen> {
+  final CareerGoalPresenter _careers = CareerGoalPresenter();
+  
+
+  void _showAddGoalsDialog() {
+    String newMainGoal = '';
+    List<CareerGoal> newSubGoals = [];
+    CareerGoal subGoal = CareerGoal(goals: "Null", subGoals: []);
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add New Goals'),
+
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                decoration: const InputDecoration(hintText: 'Enter your main goal'),
+                onChanged: (value) {
+                  newMainGoal = value;
+                },
+              ),
+              TextField(
+                decoration: const InputDecoration(hintText: 'Enter your secondary goals'),
+                onChanged: (value) {
+                  subGoal.goals =value;
+                  newSubGoals.add(subGoal);
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context), //Cancel button
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                _careers.addCareerGoals(newMainGoal, newSubGoals);
+                  setState(() {});
+                  Navigator.pop(context); //Close dialog
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _addSubGoalsDialog(int mainGoalIndex) {
+    String newSubGoal = '';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add New Sub Goals'),
+
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                decoration: const InputDecoration(hintText: 'Enter your new sub goal'),
+                onChanged: (value) {
+                  newSubGoal = value;
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context), //Cancel button
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                _careers.addNewSubGoals(newSubGoal, mainGoalIndex);
+                  setState(() {});
+                  Navigator.pop(context); //Close dialog
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final goals = _careers.goals;
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Career Goals Page'),
+        shape: const RoundedRectangleBorder(
+          side: BorderSide(color: Colors.black, width: .8),
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(20.0),
+          ),
+        ),
+      ),
+      body: 
+        ListView.builder(
+          itemCount: _careers.goals.length,
+            itemBuilder: (context, index) {
+              final mainGoal = goals[index];
+                return
+                    ExpansionTile(
+                      title: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                      Text(mainGoal.goals),
+                      TextButton(
+                        onPressed: () async{
+                          _addSubGoalsDialog(index);
+                          setState(() {});
+                          }, 
+                        child: const Icon(Icons.add))
+                        ],
+                      ),
+                      children: [
+                        SizedBox(
+                          height: mainGoal.subGoals.length * 60,
+                          child: 
+                        ListView.builder(
+                          itemCount: mainGoal.subGoals.length,
+                          itemBuilder: (context, index2){
+                            final subGoal = mainGoal.subGoals[index2];
+                            return CheckboxListTile(
+                              activeColor: Colors.grey.shade900,
+                              title: Text(subGoal.goals),
+                              value: subGoal.isCompleted,
+                                onChanged: (_) async {
+                                  _careers.toggleGoalCompleted(index, index2);
+                                  setState(() {});
+                                },
+                            );
+                          }
+                        )
+                        )
+                      ]
+                      
+                    );
+                    
+            },
+          ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddGoalsDialog,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
