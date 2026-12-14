@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'views/job_search_screen.dart';
 import 'views/ai_risk_analysis.dart';
+// ignore: unused_import
 import 'views/ai_risk_screen.dart';
 
 class HomeScreen extends StatefulWidget {

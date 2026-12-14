@@ -1,10 +1,18 @@
+
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'firebase_options.dart';
 import 'views/main_navigation.dart';
 
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const FinalApp());
 }
 
@@ -15,9 +23,10 @@ class FinalApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'B Team Final',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
       home: const SplashScreen(),
-
     );
   }
 }
@@ -33,34 +42,40 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+
     Timer(const Duration(seconds: 3), () {
-      Navigator.of(
-        context,
-        ).pushReplacement(MaterialPageRoute(builder: (_) => const MainNavigationScreen())); //Launches bottom nav app
+      if (!mounted) return;
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => const MainNavigationScreen(),
+        ),
+      );
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.blue,
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,        
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-              Text(
-                'Loading the B Team Final',
-                style: TextStyle(
-                  fontSize: 24, 
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold
-                ),
+            const Text(
+              'Loading the B Team Final',
+              style: TextStyle(
+                fontSize: 24,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
-              LoadingAnimationWidget.staggeredDotsWave(
+            ),
+            LoadingAnimationWidget.staggeredDotsWave(
               color: Colors.white,
               size: 50,
-              ),
-            ],
-      ),
+            ),
+          ],
+        ),
       ),
     );
   }

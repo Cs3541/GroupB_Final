@@ -16,8 +16,8 @@ class JobDataPresenter {
 
     final csvString = await rootBundle.loadString(csvPath);
 
-    final rows = const CsvToListConverter(
-      shouldParseNumbers: false,
+    final rows = CsvDecoder(
+      dynamicTyping: false,
     ).convert(csvString);
 
     if (rows.isEmpty) {

@@ -13,6 +13,7 @@ class JobDataScreen extends StatefulWidget {
 
 class _JobDataScreenState extends State<JobDataScreen> {
   final JobDataPresenter presenter = JobDataPresenter();
+
   final TextEditingController _searchController =
       TextEditingController();
 
@@ -27,6 +28,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
     _loadJobs();
   }
 
+  // Load job data from CSV
   Future<void> _loadJobs() async {
     try {
       await presenter.loadJobData();
@@ -42,19 +44,30 @@ class _JobDataScreenState extends State<JobDataScreen> {
 
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Could not load the job dataset: $error';
+        _errorMessage =
+            'Could not load the job dataset: $error';
       });
     }
   }
 
+  // Search jobs by title
   void _searchJobs(String query) {
     setState(() {
       _searchResults = presenter.searchJobs(query);
     });
   }
 
-  String _formatSalary(double salary) {
-    return '\$${salary.toStringAsFixed(2)}';
+  // Format salary information
+  String _formatSalary(Object? salary) {
+    if (salary == null) {
+      return 'Not available';
+    }
+
+    if (salary is num) {
+      return '\$${salary.toStringAsFixed(2)}';
+    }
+
+    return salary.toString();
   }
 
   @override
@@ -70,10 +83,12 @@ class _JobDataScreenState extends State<JobDataScreen> {
         title: const Text('AI Career Search'),
         centerTitle: true,
       ),
+
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(),
             )
+
           : _errorMessage != null
               ? Center(
                   child: Padding(
@@ -84,16 +99,22 @@ class _JobDataScreenState extends State<JobDataScreen> {
                     ),
                   ),
                 )
+
               : Column(
                   children: [
+
+                    // Search bar
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: TextField(
                         controller: _searchController,
                         onChanged: _searchJobs,
                         decoration: InputDecoration(
-                          hintText: 'Search for a job title...',
-                          prefixIcon: const Icon(Icons.search),
+                          hintText:
+                              'Search for a job title...',
+                          prefixIcon:
+                              const Icon(Icons.search),
+
                           suffixIcon: IconButton(
                             icon: const Icon(Icons.clear),
                             onPressed: () {
@@ -101,46 +122,66 @@ class _JobDataScreenState extends State<JobDataScreen> {
                               _searchJobs('');
                             },
                           ),
+
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius:
+                                BorderRadius.circular(12),
                           ),
                         ),
                       ),
                     ),
 
+                    // Search results
                     Expanded(
-                      child: _searchController.text.trim().isEmpty
+                      child: _searchController.text
+                              .trim()
+                              .isEmpty
+
                           ? const Center(
                               child: Text(
                                 'Enter a job title to find career information.',
                                 textAlign: TextAlign.center,
                               ),
                             )
+
                           : _searchResults.isEmpty
                               ? const Center(
                                   child: Text(
                                     'No matching jobs found. Try another title.',
                                   ),
                                 )
+
                               : ListView.builder(
-                                  padding: const EdgeInsets.symmetric(
+                                  padding:
+                                      const EdgeInsets.symmetric(
                                     horizontal: 16,
                                   ),
-                                  itemCount: _searchResults.length,
+
+                                  itemCount:
+                                      _searchResults.length,
+
                                   itemBuilder: (context, index) {
-                                    final job = _searchResults[index];
+                                    final job =
+                                        _searchResults[index];
 
                                     return Card(
-                                      margin: const EdgeInsets.only(
+                                      margin:
+                                          const EdgeInsets.only(
                                         bottom: 12,
                                       ),
                                       elevation: 3,
+
                                       child: Padding(
-                                        padding: const EdgeInsets.all(16),
+                                        padding:
+                                            const EdgeInsets.all(16),
+
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
+
                                           children: [
+
+                                            // Job title
                                             Text(
                                               job.name,
                                               style: Theme.of(context)
@@ -151,8 +192,10 @@ class _JobDataScreenState extends State<JobDataScreen> {
                                                         FontWeight.bold,
                                                   ),
                                             ),
+
                                             const SizedBox(height: 12),
 
+                                            // Experience level
                                             _buildInfoRow(
                                               Icons.work_outline,
                                               'Experience Level',
@@ -161,6 +204,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
 
                                             const SizedBox(height: 8),
 
+                                            // Education requirement
                                             _buildInfoRow(
                                               Icons.school_outlined,
                                               'Education Requirement',
@@ -169,6 +213,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
 
                                             const SizedBox(height: 8),
 
+                                            // Salary
                                             _buildInfoRow(
                                               Icons.attach_money,
                                               'Salary',
@@ -186,6 +231,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
     );
   }
 
+  // Build individual job information rows
   Widget _buildInfoRow(
     IconData icon,
     String label,
@@ -193,13 +239,17 @@ class _JobDataScreenState extends State<JobDataScreen> {
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+
       children: [
         Icon(icon, size: 20),
+
         const SizedBox(width: 8),
+
         Expanded(
           child: RichText(
             text: TextSpan(
               style: DefaultTextStyle.of(context).style,
+
               children: [
                 TextSpan(
                   text: '$label: ',
@@ -207,6 +257,7 @@ class _JobDataScreenState extends State<JobDataScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 TextSpan(text: value),
               ],
             ),
