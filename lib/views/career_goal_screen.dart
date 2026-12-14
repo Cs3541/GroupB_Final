@@ -160,75 +160,87 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                 return
                     ExpansionTile(
                       title: CheckboxListTile(
-                              activeColor: Colors.grey.shade900,
-                              title: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                Expanded(
-                                  child:
-                                Text(mainGoal.goals),
+                        activeColor: Colors.grey.shade900,
+                        title: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                            child:
+                              Text(
+                                mainGoal.goals,
+                                  style: TextStyle(
+                                  decoration: mainGoal.isCompleted 
+                                      ? TextDecoration.lineThrough 
+                                      : TextDecoration.none,
+                                  ),
                                 ),
-                                TextButton(
-                                onPressed: () async{
-                                  _addSubGoalsDialog(goals[index].id);
-                                  setState(() {});
-                                  }, 
-                                child: const Icon(Icons.add)
+                              ),
+                              TextButton(
+                              onPressed: () async{
+                                _addSubGoalsDialog(goals[index].id);
+                                setState(() {});
+                                }, 
+                              child: const Icon(Icons.add)
+                              ),
+                              TextButton(
+                              onPressed: () async{
+                                _deleteDialog(goals[index].id, -1);
+                                setState(() {});
+                                }, 
+                              child: const Icon(Icons.delete)
+                              ),
+                              ]
+                            ),
+                            value: mainGoal.isCompleted,
+                              onChanged: (_) async {
+                                await _careers.toggleGoalCompleted(index, -1);
+                                setState(() {});
+                              },
+                      ),
+                    children: [
+                      SizedBox(
+                        height: mainGoal.subGoals.length * 63,
+                        child: 
+                      ListView.builder(
+                        itemCount: mainGoal.subGoals.length,
+                        itemBuilder: (context, index2){
+                          final subGoal = mainGoal.subGoals[index2];
+                          return CheckboxListTile(
+                            activeColor: Colors.grey.shade900,
+                            tileColor: Colors.grey,
+                            title: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                              Expanded(
+                                child:Text(
+                                  subGoal.goals,
+                                    style: TextStyle(
+                                    decoration: subGoal.isCompleted 
+                                        ? TextDecoration.lineThrough 
+                                        : TextDecoration.none,
+                                  ),
                                 ),
-                                TextButton(
+                              ),
+                              TextButton(
                                 onPressed: () async{
-                                  _deleteDialog(goals[index].id, -1);
+                                  _deleteDialog(mainGoal.id, subGoal.id);
                                   setState(() {});
                                   }, 
                                 child: const Icon(Icons.delete)
                                 ),
-                                ]
-                              ),
-                              value: mainGoal.isCompleted,
-                                onChanged: (_) async {
-                                  await _careers.toggleGoalCompleted(index, -1);
-                                  setState(() {});
-                                },
+                              ]
                             ),
-                      children: [
-                        SizedBox(
-                          height: mainGoal.subGoals.length * 63,
-                          child: 
-                        ListView.builder(
-                          itemCount: mainGoal.subGoals.length,
-                          itemBuilder: (context, index2){
-                            final subGoal = mainGoal.subGoals[index2];
-                            return CheckboxListTile(
-                              activeColor: Colors.grey.shade900,
-                              tileColor: Colors.grey,
-                              title: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                Expanded(
-                                  child:Text(subGoal.goals),
-                                ),
-                                TextButton(
-                                  onPressed: () async{
-                                    _deleteDialog(mainGoal.id, subGoal.id);
-                                    setState(() {});
-                                    }, 
-                                  child: const Icon(Icons.delete)
-                                  ),
-                                ]
-                              ),
-                              value: subGoal.isCompleted,
-                                onChanged: (_) async {
-                                  await _careers.toggleGoalCompleted(index, index2);
-                                  setState(() {});
-                                },
-                            );
-                          }
-                        )
-                        )
-                      ]
-                      
-                    );
-                    
+                            value: subGoal.isCompleted,
+                              onChanged: (_) async {
+                                await _careers.toggleGoalCompleted(index, index2);
+                                setState(() {});
+                              },
+                          );
+                        }
+                      )
+                    )
+                  ]
+                ); 
             },
           ),
       floatingActionButton: FloatingActionButton(
