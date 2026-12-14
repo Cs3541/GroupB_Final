@@ -11,7 +11,20 @@ class CareerGoalScreen extends StatefulWidget {
 
 class _CareerGoalScreenState extends State<CareerGoalScreen> {
   final CareerGoalPresenter _careers = CareerGoalPresenter();
+
+    bool _isLoading = true;
+
   
+  @override
+  void initState(){
+    super.initState();
+      _loadData();
+      }
+
+  Future<void> _loadData() async {
+    await _careers.loadCareerGoals();
+    setState(() => _isLoading = false);
+  }
 
   void _showAddGoalsDialog() {
     String newMainGoal = '';
@@ -50,7 +63,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
             ),
             TextButton(
               onPressed: () async {
-                _careers.addCareerGoals(newMainGoal, newSubGoals);
+                await _careers.addCareerGoals(newMainGoal, newSubGoals);
                   setState(() {});
                   Navigator.pop(context); //Close dialog
               },
@@ -90,7 +103,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
             ),
             TextButton(
               onPressed: () async {
-                _careers.addNewSubGoals(newSubGoal, mainGoalIndex);
+                await _careers.addNewSubGoals(newSubGoal, mainGoalIndex);
                   setState(() {});
                   Navigator.pop(context); //Close dialog
               },
@@ -116,8 +129,9 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
           ),
         ),
       ),
-      body: 
-        ListView.builder(
+      body: _isLoading
+        ? const Center(child: CircularProgressIndicator())  
+        :ListView.builder(
           itemCount: _careers.goals.length,
             itemBuilder: (context, index) {
               final mainGoal = goals[index];
@@ -148,7 +162,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                               title: Text(subGoal.goals),
                               value: subGoal.isCompleted,
                                 onChanged: (_) async {
-                                  _careers.toggleGoalCompleted(index, index2);
+                                  await _careers.toggleGoalCompleted(index, index2);
                                   setState(() {});
                                 },
                             );
