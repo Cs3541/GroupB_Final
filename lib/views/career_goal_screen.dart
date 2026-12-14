@@ -124,9 +124,6 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
         title: Text('Career Goals Page'),
         shape: const RoundedRectangleBorder(
           side: BorderSide(color: Colors.black, width: .8),
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(20.0),
-          ),
         ),
       ),
       body: _isLoading
@@ -162,7 +159,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                             ),
                       children: [
                         SizedBox(
-                          height: mainGoal.subGoals.length * 60,
+                          height: mainGoal.subGoals.length * 55,
                           child: 
                         ListView.builder(
                           itemCount: mainGoal.subGoals.length,
@@ -170,6 +167,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                             final subGoal = mainGoal.subGoals[index2];
                             return CheckboxListTile(
                               activeColor: Colors.grey.shade900,
+                              tileColor: Colors.grey,
                               title: Text(subGoal.goals),
                               value: subGoal.isCompleted,
                                 onChanged: (_) async {

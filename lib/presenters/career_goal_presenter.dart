@@ -18,10 +18,29 @@ class CareerGoalPresenter {
   }
 
   Future<void> toggleGoalCompleted(int goalIndex, int subIndex) async{
-    await CareerGoal.updateCompletionStatus(goalIndex, subIndex, _goals);
+    //controls if you can check off the main goal
     if(subIndex == -1){
+      bool allGood = true;
+      for (int i = 0; i < _goals[goalIndex].subGoals.length; i++){
+        if(_goals[goalIndex].subGoals[i].isCompleted == false){
+          allGood = false;
+        }
+      }
+      if(allGood == true){
+        await CareerGoal.updateCompletionStatus(goalIndex, subIndex, _goals);
+        _goals[goalIndex].isCompleted = !_goals[goalIndex].isCompleted;
+      }
+    }
+    //turns off the main goal if any of the subgoals becomes uncompleted
+    else if(_goals[goalIndex].isCompleted = true && subIndex != -1){
+      //sub goal
+      await CareerGoal.updateCompletionStatus(goalIndex, subIndex, _goals);
+      _goals[goalIndex].subGoals[subIndex].isCompleted = !_goals[goalIndex].subGoals[subIndex].isCompleted;
+      //main goal
+      await CareerGoal.updateCompletionStatus(goalIndex, -1, _goals);
       _goals[goalIndex].isCompleted = !_goals[goalIndex].isCompleted;
     }else{
+      await CareerGoal.updateCompletionStatus(goalIndex, subIndex, _goals);
       _goals[goalIndex].subGoals[subIndex].isCompleted = !_goals[goalIndex].subGoals[subIndex].isCompleted;
     }
   }
