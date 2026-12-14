@@ -103,7 +103,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
             ),
             TextButton(
               onPressed: () async {
-                await _careers.addNewSubGoals(newSubGoal, mainGoalIndex);
+                await _careers.addNewSubGoals(newSubGoal, mainGoalIndex, _careers.goals.length);
                   setState(() {});
                   Navigator.pop(context); //Close dialog
               },
@@ -143,7 +143,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                       Text(mainGoal.goals),
                       TextButton(
                         onPressed: () async{
-                          _addSubGoalsDialog(index);
+                          _addSubGoalsDialog(goals[index].id);
                           setState(() {});
                           }, 
                         child: const Icon(Icons.add))

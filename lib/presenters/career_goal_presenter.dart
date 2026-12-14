@@ -13,8 +13,8 @@ class CareerGoalPresenter {
   }
 
   Future<void> addCareerGoals(String goal, List<CareerGoal> subGoals) async{
-    await CareerGoal.addGoal(goal, subGoals);
-    _goals.add(CareerGoal(goals: goal, subGoals: subGoals));
+    await CareerGoal.addGoal(goal, subGoals, _goals.length);
+    _goals.add(CareerGoal(id: _goals.length, goals: goal, subGoals: subGoals));
   }
 
   Future<void> toggleGoalCompleted(int goalIndex, int subIndex) async{
@@ -22,9 +22,9 @@ class CareerGoalPresenter {
     _goals[goalIndex].subGoals[subIndex].isCompleted = !_goals[goalIndex].subGoals[subIndex].isCompleted;
   }
 
-  Future<void> addNewSubGoals(String newSubGoal, int mainGoalIndex) async{
-    await CareerGoal.addSubGoal(newSubGoal, []);
-    _goals[mainGoalIndex].subGoals.add(CareerGoal(goals: newSubGoal, subGoals: []));
+  Future<void> addNewSubGoals(String newSubGoal, int mainGoalIndex, int subGoalListLength) async{
+    await CareerGoal.addSubGoal(newSubGoal, mainGoalIndex, subGoalListLength);
+    _goals[mainGoalIndex].subGoals.add(CareerGoal(id: subGoalListLength, goals: newSubGoal, subGoals: []));
   }
 
 }
