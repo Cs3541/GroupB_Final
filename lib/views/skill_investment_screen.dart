@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/skill_investment_model.dart';
 import '../presenters/skill_investment_presenter.dart';
 
 class SkillInvestmentScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class _SkillInvestmentScreenState extends State<SkillInvestmentScreen> {
   int? _year;
   String _country = '';
   String _title = '';
+  bool _showYearOverYear = false;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,21 @@ class _SkillInvestmentScreenState extends State<SkillInvestmentScreen> {
             jobTitle: _title,
           );
           final leader = report.leader;
+          final earlierYears = _presenter.availableYears.where(
+            (year) => report.year != null && year < report.year!,
+          );
+          final earlierYear = earlierYears.lastOrNull;
+          final earlierReport = _showYearOverYear && earlierYear != null
+              ? _presenter.compare(
+                  year: earlierYear,
+                  country: _country,
+                  jobTitle: _title,
+                )
+              : null;
+          final earlierOpenings = {
+            for (final skill in earlierReport?.skills ?? <SkillOpening>[])
+              skill.skill.toLowerCase(): skill.openings,
+          };
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -64,6 +81,19 @@ class _SkillInvestmentScreenState extends State<SkillInvestmentScreen> {
                 ),
                 onChanged: (value) => setState(() => _title = value),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Compare with an earlier year'),
+                subtitle: Text(
+                  earlierYear == null
+                      ? 'No earlier dataset year'
+                      : 'Compare with $earlierYear using the same filters',
+                ),
+                value: _showYearOverYear && earlierYear != null,
+                onChanged: earlierYear == null
+                    ? null
+                    : (value) => setState(() => _showYearOverYear = value),
+              ),
               const SizedBox(height: 16),
               if (leader == null)
                 const Text('No openings match these filters.')
@@ -75,15 +105,29 @@ class _SkillInvestmentScreenState extends State<SkillInvestmentScreen> {
                 Text(
                   '${report.totalOpenings} openings in the selected dataset rows',
                 ),
+                if (earlierReport != null && earlierOpenings.isEmpty)
+                  Text('No matching rows in ${earlierReport.year}.'),
                 const SizedBox(height: 8),
                 for (final skill in report.skills)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(skill.skill),
-                    subtitle: LinearProgressIndicator(
-                      value: leader.openings == 0
-                          ? 0
-                          : skill.openings / leader.openings,
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LinearProgressIndicator(
+                          value: leader.openings == 0
+                              ? 0
+                              : skill.openings / leader.openings,
+                        ),
+                        if (earlierOpenings.isNotEmpty)
+                          Text(
+                            _openingChange(
+                              skill.openings,
+                              earlierOpenings[skill.skill.toLowerCase()],
+                            ),
+                          ),
+                      ],
                     ),
                     trailing: Text('${skill.openings} openings'),
                   ),
@@ -93,5 +137,12 @@ class _SkillInvestmentScreenState extends State<SkillInvestmentScreen> {
         },
       ),
     );
+  }
+
+  String _openingChange(int current, int? previous) {
+    if (previous == null) return 'No earlier matching rows for this skill';
+    final change = current - previous;
+    if (change == 0) return 'No change in openings';
+    return '${change > 0 ? '+' : ''}$change openings';
   }
 }
