@@ -30,8 +30,7 @@ class _InterviewAudioScreenState extends State<InterviewAudioScreen> {
     }
   }
 
-  Future<void> _toggle(InterviewTrack track) async {
-    final operation = _presenter.toggle(track);
+  Future<void> _run(Future<void> operation) async {
     setState(() => _error = null);
     try {
       await operation;
@@ -62,6 +61,37 @@ class _InterviewAudioScreenState extends State<InterviewAudioScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (_error != null) Text(_error!),
+              StreamBuilder<int?>(
+                stream: _presenter.trackIndices,
+                initialData: _presenter.trackIndex,
+                builder: (context, indexSnapshot) {
+                  final warmup = InterviewAudioPresenter.warmup;
+                  final active = _presenter.warmingUp;
+                  final completed =
+                      state?.processingState == ProcessingState.completed;
+                  final playing =
+                      active && state?.playing == true && !completed;
+                  final index = indexSnapshot.data ?? 0;
+                  return Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.self_improvement),
+                      title: const Text('One-minute interview warm-up'),
+                      subtitle: Text(
+                        active && completed
+                            ? 'Warm-up complete'
+                            : active
+                            ? '${index + 1} of ${warmup.length} - ${warmup[index].title}'
+                            : '${warmup.first.title}, then ${warmup.last.title}',
+                      ),
+                      trailing: Icon(playing ? Icons.pause : Icons.play_arrow),
+                      onTap: _presenter.loading
+                          ? null
+                          : () => _run(_presenter.toggleWarmup()),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
               for (final spoken in [false, true]) ...[
                 Text(
                   spoken ? 'Interview pep talks' : 'Calming music',
@@ -83,7 +113,9 @@ class _InterviewAudioScreenState extends State<InterviewAudioScreen> {
                           ? Icons.pause
                           : Icons.play_arrow,
                     ),
-                    onTap: _presenter.loading ? null : () => _toggle(track),
+                    onTap: _presenter.loading
+                        ? null
+                        : () => _run(_presenter.toggle(track)),
                   ),
                 const SizedBox(height: 16),
               ],
