@@ -115,6 +115,13 @@ static Future<void> addSubGoal(String subGoal, int targetGoalId, int subGoalList
       if (mainMap['id'] == index) {
         final mainKey = entry.key.toString();
         
+        if(subGoalIndex == -1){
+          await _db.child('Career Goals/$userId/$mainKey').update({              
+              'isCompleted': !goalList[index].isCompleted,
+            });
+            return;
+        }
+        
         final snapshot = await _db.child('Career Goals/$userId/$mainKey/subGoals').get();
         final subData = Map<dynamic, dynamic>.from(snapshot.value as Map);
 

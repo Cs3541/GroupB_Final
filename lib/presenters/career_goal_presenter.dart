@@ -19,7 +19,11 @@ class CareerGoalPresenter {
 
   Future<void> toggleGoalCompleted(int goalIndex, int subIndex) async{
     await CareerGoal.updateCompletionStatus(goalIndex, subIndex, _goals);
-    _goals[goalIndex].subGoals[subIndex].isCompleted = !_goals[goalIndex].subGoals[subIndex].isCompleted;
+    if(subIndex == -1){
+      _goals[goalIndex].isCompleted = !_goals[goalIndex].isCompleted;
+    }else{
+      _goals[goalIndex].subGoals[subIndex].isCompleted = !_goals[goalIndex].subGoals[subIndex].isCompleted;
+    }
   }
 
   Future<void> addNewSubGoals(String newSubGoal, int mainGoalIndex) async{

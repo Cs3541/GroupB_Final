@@ -137,18 +137,29 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
               final mainGoal = goals[index];
                 return
                     ExpansionTile(
-                      title: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                      Text(mainGoal.goals),
-                      TextButton(
-                        onPressed: () async{
-                          _addSubGoalsDialog(goals[index].id);
-                          setState(() {});
-                          }, 
-                        child: const Icon(Icons.add))
-                        ],
-                      ),
+                      title: CheckboxListTile(
+                              activeColor: Colors.grey.shade900,
+                              title: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                Expanded(
+                                  child:
+                                Text(mainGoal.goals),
+                                ),
+                                TextButton(
+                                onPressed: () async{
+                                  _addSubGoalsDialog(goals[index].id);
+                                  setState(() {});
+                                  }, 
+                                child: const Icon(Icons.add))
+                                ]
+                              ),
+                              value: mainGoal.isCompleted,
+                                onChanged: (_) async {
+                                  await _careers.toggleGoalCompleted(index, -1);
+                                  setState(() {});
+                                },
+                            ),
                       children: [
                         SizedBox(
                           height: mainGoal.subGoals.length * 60,
