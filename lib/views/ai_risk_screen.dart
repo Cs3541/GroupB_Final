@@ -127,6 +127,7 @@ class _AIRiskScreenState extends State<AIRiskScreen> {
           const SizedBox(height: 20),
 
           DropdownButtonFormField<String>(
+            // ignore: deprecated_member_use
             value: _selectedJob,
             isExpanded: true,
             decoration: const InputDecoration(

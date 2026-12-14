@@ -26,6 +26,7 @@ dependencies:
   firebase_auth: ^7.1.0
   google_sign_in: ^7.2.0
   just_audio: ^0.10.6
+  firebase_database: ^13.2.0
 
 dev_dependencies:
   flutter_test:
@@ -36,7 +37,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
+  
+  uses-material-design: true
   # Include both CSV datasets in the CSV_Files folder.
   assets:
     - lib/CSV_Files/
@@ -45,7 +47,7 @@ flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
-  uses-material-design: true
+  
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -1,5 +1,6 @@
 
 import 'package:flutter/services.dart';
+// ignore: unused_import
 import 'package:csv/csv.dart';
 import '../presenters/csv_parser.dart';
 
@@ -10,6 +11,7 @@ class AIRiskPresenter {
     final csvText =
         await rootBundle.loadString('lib/CSV_Files/Future of Jobs AI Dataset sorted.csv');
 
+    // ignore: no_leading_underscores_for_local_identifiers
     final CsvParser _csvParser = CsvParser();
     final rows = _csvParser.parseCsv(csvText);
 
