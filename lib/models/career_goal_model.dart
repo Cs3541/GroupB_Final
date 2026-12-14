@@ -70,7 +70,7 @@ static Future<List<CareerGoal>> fetchGoals() async {
     }
   }
   
-static Future<void> addSubGoal(String subGoal, int targetGoalId, int subGoalListLength, {
+static Future<void> addSubGoal(String subGoal, int targetGoalId, int id, {
     bool isCompleted = false,
   }) async {
     final userId = _auth.currentUser?.uid;
@@ -91,7 +91,7 @@ static Future<void> addSubGoal(String subGoal, int targetGoalId, int subGoalList
         await _db.child('Career Goals/$userId/$pushKey/subGoals').update({
           subGoal: {
             'goals': subGoal,
-            'id': subGoalListLength,
+            'id': id,
             'isCompleted': isCompleted,
             }
         });
@@ -147,8 +147,7 @@ static Future<void> addSubGoal(String subGoal, int targetGoalId, int subGoalList
 
   static Future<void> removeGoal(int mainGoalIndex, int subGoalIndex, List<CareerGoal> goalList) async{
     final userId = _auth.currentUser?.uid;
-    if (userId == null || mainGoalIndex < 0 || mainGoalIndex >= goalList.length) return;
-        final snapshot = await _db.child('Career Goals/$userId').get();
+    final snapshot = await _db.child('Career Goals/$userId').get();
     
     if (!snapshot.exists || snapshot.value is! Map) return;
 

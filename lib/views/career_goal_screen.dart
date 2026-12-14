@@ -62,7 +62,9 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
             ),
             TextButton(
               onPressed: () async {
+                if (subGoal.goals != 'Null'){
                 newSubGoals.add(subGoal);
+                }
                 await _careers.addCareerGoals(newMainGoal, newSubGoals);
                   setState(() {});
                   Navigator.pop(context); //Close dialog

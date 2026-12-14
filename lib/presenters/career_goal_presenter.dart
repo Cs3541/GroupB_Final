@@ -13,8 +13,8 @@ class CareerGoalPresenter {
   }
 
   Future<void> addCareerGoals(String goal, List<CareerGoal> subGoals) async{
-    await CareerGoal.addGoal(goal, subGoals, _goals.length);
-    _goals.add(CareerGoal(id: _goals.length, goals: goal, subGoals: subGoals));
+    await CareerGoal.addGoal(goal, subGoals, goalIdDecider(_goals));
+    _goals.add(CareerGoal(id: goalIdDecider(_goals), goals: goal, subGoals: subGoals));
   }
 
   Future<void> toggleGoalCompleted(int goalIndex, int subIndex) async{
@@ -46,30 +46,34 @@ class CareerGoalPresenter {
   }
 
   Future<void> addNewSubGoals(String newSubGoal, int mainGoalIndex) async{
-    await CareerGoal.addSubGoal(newSubGoal, mainGoalIndex, _goals[mainGoalIndex].subGoals.length);
-    _goals[mainGoalIndex].subGoals.add(CareerGoal(id: _goals[mainGoalIndex].subGoals.length, goals: newSubGoal, subGoals: []));
+    for (int i=0; i < _goals.length; i++){
+      if(_goals[i].id == mainGoalIndex){
+        await CareerGoal.addSubGoal(newSubGoal, mainGoalIndex, goalIdDecider(_goals[i].subGoals));
+        _goals[i].subGoals.add(CareerGoal(id: goalIdDecider(_goals[i].subGoals), goals: newSubGoal, subGoals: []));
+      }
+    }
   }
 
   Future<void> deleteGoals(int mainGoalIndex, int subGoalIndex) async{
-    if(subGoalIndex == -1){
-      for (int i=0; i < _goals.length; i++){
-        if (_goals[i].id == mainGoalIndex){
+    for (int i=0; i < _goals.length; i++){
+      if (_goals[i].id == mainGoalIndex){
+        if(subGoalIndex == -1){
           await CareerGoal.removeGoal(mainGoalIndex, subGoalIndex, _goals);
           _goals.removeAt(i);
           return;
-        }
-   }
-    }else{
-      await CareerGoal.removeGoal(mainGoalIndex, subGoalIndex, _goals);
-      for (int i=0; i < _goals[mainGoalIndex].subGoals.length; i++){
-        
-        if (_goals[i].id == mainGoalIndex){
-          List<CareerGoal> curGoal = _goals[i].subGoals;
-          
-          for (int x=0; x < curGoal.length; x++){
-            if(curGoal[x].id == subGoalIndex){
-              _goals[mainGoalIndex].subGoals.removeAt(x);
-            return;
+        }else{
+        await CareerGoal.removeGoal(mainGoalIndex, subGoalIndex, _goals);
+          for (int i=0; i < _goals[i].subGoals.length; i++){
+            
+            if (_goals[i].id == mainGoalIndex){
+              List<CareerGoal> curGoal = _goals[i].subGoals;
+              
+              for (int x=0; x < curGoal.length; x++){
+                if(curGoal[x].id == subGoalIndex){
+                  _goals[i].subGoals.removeAt(x);
+                return;
+                }
+              }
             }
           }
         }
@@ -77,4 +81,17 @@ class CareerGoalPresenter {
     }
   }
 
+  int goalIdDecider(List<CareerGoal> list){
+    for(int i=0; i < list.length; i++){
+      for(int x=0; x < list.length; x++){
+        if(list[x].id == i){
+          break;
+        }
+        else if (x+1 == list.length){
+          return i;
+        }
+      }
+    }
+    return list.length;
+  }
 }
