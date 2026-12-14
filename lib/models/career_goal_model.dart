@@ -20,6 +20,7 @@ class CareerGoal {
       final subGoalMap = Map<dynamic, dynamic>.from(entry.value as Map);
       
       return CareerGoal(
+        id: subGoalMap[('id')],
         goals: entry.key.toString(),
         subGoals: [],
         isCompleted: subGoalMap['isCompleted'],
@@ -137,6 +138,47 @@ static Future<void> addSubGoal(String subGoal, int targetGoalId, int subGoalList
             await _db.child('Career Goals/$userId/$mainKey/subGoals/$subKey').update({              
               'isCompleted': !goalList[index].subGoals[subGoalIndex].isCompleted,
             });
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  static Future<void> removeGoal(int mainGoalIndex, int subGoalIndex, List<CareerGoal> goalList) async{
+    final userId = _auth.currentUser?.uid;
+    if (userId == null || mainGoalIndex < 0 || mainGoalIndex >= goalList.length) return;
+        final snapshot = await _db.child('Career Goals/$userId').get();
+    
+    if (!snapshot.exists || snapshot.value is! Map) return;
+
+    final data = Map<dynamic, dynamic>.from(snapshot.value as Map);
+    for (final entry in data.entries) {
+      if (entry.value is! Map) continue;
+      
+      final mainMap = Map<dynamic, dynamic>.from(entry.value as Map);
+      
+      if (mainMap['id'] == mainGoalIndex) {
+        final mainKey = entry.key.toString();
+        
+        if(subGoalIndex == -1){
+          await _db.child('Career Goals/$userId/$mainKey').remove();
+            return;
+        }
+        
+        final snapshot = await _db.child('Career Goals/$userId/$mainKey/subGoals').get();
+        final subData = Map<dynamic, dynamic>.from(snapshot.value as Map);
+
+
+        for (final entry2 in subData.entries) {
+          if (entry2.value is! Map) continue;
+
+            final subMap = Map<dynamic, dynamic>.from(entry2.value as Map);
+ 
+          if (subMap['id'] == subGoalIndex) {
+            final subKey = entry2.key.toString();
+            
+            await _db.child('Career Goals/$userId/$mainKey/subGoals/$subKey').remove();
             return;
           }
         }

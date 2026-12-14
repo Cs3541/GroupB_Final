@@ -50,4 +50,31 @@ class CareerGoalPresenter {
     _goals[mainGoalIndex].subGoals.add(CareerGoal(id: _goals[mainGoalIndex].subGoals.length, goals: newSubGoal, subGoals: []));
   }
 
+  Future<void> deleteGoals(int mainGoalIndex, int subGoalIndex) async{
+    if(subGoalIndex == -1){
+      for (int i=0; i < _goals.length; i++){
+        if (_goals[i].id == mainGoalIndex){
+          await CareerGoal.removeGoal(mainGoalIndex, subGoalIndex, _goals);
+          _goals.removeAt(i);
+          return;
+        }
+   }
+    }else{
+      await CareerGoal.removeGoal(mainGoalIndex, subGoalIndex, _goals);
+      for (int i=0; i < _goals[mainGoalIndex].subGoals.length; i++){
+        
+        if (_goals[i].id == mainGoalIndex){
+          List<CareerGoal> curGoal = _goals[i].subGoals;
+          
+          for (int x=0; x < curGoal.length; x++){
+            if(curGoal[x].id == subGoalIndex){
+              _goals[mainGoalIndex].subGoals.removeAt(x);
+            return;
+            }
+          }
+        }
+      }
+    }
+  }
+
 }

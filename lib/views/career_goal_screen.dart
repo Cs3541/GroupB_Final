@@ -29,7 +29,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
   void _showAddGoalsDialog() {
     String newMainGoal = '';
     List<CareerGoal> newSubGoals = [];
-    CareerGoal subGoal = CareerGoal(goals: "Null", subGoals: []);
+    CareerGoal subGoal = CareerGoal(id: 0, goals: "Null", subGoals: []);
 
     showDialog(
       context: context,
@@ -49,8 +49,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
               TextField(
                 decoration: const InputDecoration(hintText: 'Enter your secondary goals'),
                 onChanged: (value) {
-                  subGoal.goals =value;
-                  newSubGoals.add(subGoal);
+                  subGoal.goals = value;
                 },
               ),
               const SizedBox(height: 12),
@@ -63,6 +62,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
             ),
             TextButton(
               onPressed: () async {
+                newSubGoals.add(subGoal);
                 await _careers.addCareerGoals(newMainGoal, newSubGoals);
                   setState(() {});
                   Navigator.pop(context); //Close dialog
@@ -115,6 +115,31 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
     );
   }
 
+    void _deleteDialog(int mainGoalIndex, int subGoalIndex) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Are you sure you want to Delete'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context), //Cancel button
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                await _careers.deleteGoals(mainGoalIndex, subGoalIndex);
+                  setState(() {});
+                  Navigator.pop(context); //Close dialog
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final goals = _careers.goals;
@@ -148,7 +173,15 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                                   _addSubGoalsDialog(goals[index].id);
                                   setState(() {});
                                   }, 
-                                child: const Icon(Icons.add))
+                                child: const Icon(Icons.add)
+                                ),
+                                TextButton(
+                                onPressed: () async{
+                                  _deleteDialog(goals[index].id, -1);
+                                  setState(() {});
+                                  }, 
+                                child: const Icon(Icons.delete)
+                                ),
                                 ]
                               ),
                               value: mainGoal.isCompleted,
@@ -159,7 +192,7 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                             ),
                       children: [
                         SizedBox(
-                          height: mainGoal.subGoals.length * 55,
+                          height: mainGoal.subGoals.length * 63,
                           child: 
                         ListView.builder(
                           itemCount: mainGoal.subGoals.length,
@@ -168,7 +201,21 @@ class _CareerGoalScreenState extends State<CareerGoalScreen> {
                             return CheckboxListTile(
                               activeColor: Colors.grey.shade900,
                               tileColor: Colors.grey,
-                              title: Text(subGoal.goals),
+                              title: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                Expanded(
+                                  child:Text(subGoal.goals),
+                                ),
+                                TextButton(
+                                  onPressed: () async{
+                                    _deleteDialog(mainGoal.id, subGoal.id);
+                                    setState(() {});
+                                    }, 
+                                  child: const Icon(Icons.delete)
+                                  ),
+                                ]
+                              ),
                               value: subGoal.isCompleted,
                                 onChanged: (_) async {
                                   await _careers.toggleGoalCompleted(index, index2);
