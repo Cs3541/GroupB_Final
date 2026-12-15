@@ -189,18 +189,18 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_database
-      sha256: "27ac061758823cdc68da10076040a02fb6660479a53ab97aae402b8317a9f166"
+      sha256: "959769e21a96daabf3c358b14a33c5f9e1d9126b115317b0438e2f984d3fbeab"
       url: "https://pub.dev"
     source: hosted
-    version: "13.2.0"
+    version: "13.1.0"
   firebase_database_platform_interface:
     dependency: transitive
     description:
       name: firebase_database_platform_interface
-      sha256: "545cfca1b1ec40cb90451820422340915b6dc1770691558604bca4122679fdae"
+      sha256: f339a846c62aa332fa3359ad7c7a7abdc1be05cbb01b9a07eec70af4b12bf1cf
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.4+11"
+    version: "0.4.3+10"
   firebase_database_web:
     dependency: transitive
     description:
