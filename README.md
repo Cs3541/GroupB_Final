@@ -1,17 +1,9 @@
 # groupb_final
+Special Thanks to Shreyash Gade for the "AI Job Impact & Salary Dataset (2015–2035)" 
+and Emre Öksüz for the "Software Engineer Jobs & Salaries 2024" datasets.
 
-A new Flutter project.
+We used the "AI Job Impact & Salary Dataset (2015–2035)" for 
+our AI Impact Career Search, Risk Analysis, Skill investment, and Graphics.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+We used the "Software Engineer Jobs & Salaries 2024" dataset for 
+our Job Search, City Comparison, and Graphics.
